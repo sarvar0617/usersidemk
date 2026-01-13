@@ -9,25 +9,31 @@ function App() {
     const fetchUsers = async () => {
       try {
         const res = await api.get("/");
+
         const filtered = res.data.filter((user) => {
-          const listening = Number(user.listening);
-          const reading = Number(user.reading);
-          if ([listening, reading].some(isNaN)) return false;
-          return (
-            listening >= 0 && listening <= 75 && reading >= 0 && reading <= 75
-          );
+          const scores = [
+            Number(user.listening),
+            Number(user.reading),
+            Number(user.speaking),
+            Number(user.writing),
+          ];
+          if (scores.some(isNaN)) return false;
+          return scores.every((s) => s >= 0 && s <= 75);
         });
+
         setUsers(filtered);
       } catch (err) {
         console.error("API xatolik:", err);
       }
     };
+
     fetchUsers();
   }, []);
 
+  // IELTS-style rounding
   const getRoundedScore = (num) => {
     const decimal = num % 1;
-    return decimal > 0.5 ? Math.ceil(num) : Math.floor(num);
+    return decimal >= 0.5 ? Math.ceil(num) : Math.floor(num);
   };
 
   const getLevel = (overall) => {
@@ -43,9 +49,9 @@ function App() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-indigo-900 to-violet-800 text-slate-100 p-6">
-      <div className="max-w-5xl mx-auto bg-white/10 backdrop-blur-2xl rounded-3xl shadow-2xl p-8 border border-white/10">
+      <div className="max-w-6xl mx-auto bg-white/10 backdrop-blur-2xl rounded-3xl shadow-2xl p-8 border border-white/10">
         <h1 className="text-3xl font-semibold text-center mb-8 text-violet-300">
-          🎧📘 Listening & Reading Results
+          🎧📘🗣✍️ IELTS Results
         </h1>
 
         {/* Search */}
@@ -59,7 +65,7 @@ function App() {
           />
         </div>
 
-        {/* Desktop table */}
+        {/* Desktop */}
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -67,6 +73,8 @@ function App() {
                 <th className="py-3 px-4 text-left">Name</th>
                 <th className="py-3 px-4 text-center">Listening</th>
                 <th className="py-3 px-4 text-center">Reading</th>
+                <th className="py-3 px-4 text-center">Speaking</th>
+                <th className="py-3 px-4 text-center">Writing</th>
                 <th className="py-3 px-4 text-center">Overall</th>
                 <th className="py-3 px-4 text-center">Level</th>
               </tr>
@@ -74,9 +82,15 @@ function App() {
             <tbody>
               {filteredUsers.length ? (
                 filteredUsers.map((user, index) => {
-                  const listening = Number(user.listening);
-                  const reading = Number(user.reading);
-                  const overall = getRoundedScore((listening + reading) / 2);
+                  const scores = [
+                    Number(user.listening),
+                    Number(user.reading),
+                    Number(user.speaking),
+                    Number(user.writing),
+                  ];
+
+                  const avg = scores.reduce((a, b) => a + b, 0) / 4;
+                  const overall = getRoundedScore(avg);
                   const { text, color } = getLevel(overall);
 
                   return (
@@ -87,8 +101,10 @@ function App() {
                       } hover:bg-violet-600/30`}
                     >
                       <td className="py-3 px-4">{user.name}</td>
-                      <td className="py-3 px-4 text-center">{listening}</td>
-                      <td className="py-3 px-4 text-center">{reading}</td>
+                      <td className="py-3 px-4 text-center">{scores[0]}</td>
+                      <td className="py-3 px-4 text-center">{scores[1]}</td>
+                      <td className="py-3 px-4 text-center">{scores[2]}</td>
+                      <td className="py-3 px-4 text-center">{scores[3]}</td>
                       <td className="py-3 px-4 text-center font-semibold text-violet-300">
                         {overall}
                       </td>
@@ -102,7 +118,7 @@ function App() {
                 })
               ) : (
                 <tr>
-                  <td colSpan="5" className="text-center py-6 text-slate-400">
+                  <td colSpan="7" className="text-center py-6 text-slate-400">
                     No results found
                   </td>
                 </tr>
@@ -111,12 +127,18 @@ function App() {
           </table>
         </div>
 
-        {/* Mobile cards */}
+        {/* Mobile */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:hidden">
           {filteredUsers.map((user) => {
-            const listening = Number(user.listening);
-            const reading = Number(user.reading);
-            const overall = getRoundedScore((listening + reading) / 2);
+            const scores = [
+              Number(user.listening),
+              Number(user.reading),
+              Number(user.speaking),
+              Number(user.writing),
+            ];
+
+            const avg = scores.reduce((a, b) => a + b, 0) / 4;
+            const overall = getRoundedScore(avg);
             const { text, color } = getLevel(overall);
 
             return (
@@ -127,15 +149,18 @@ function App() {
                 <h2 className="text-lg font-semibold text-violet-300 mb-2">
                   {user.name}
                 </h2>
-                <div className="grid grid-cols-2 gap-y-1">
-                  <p>🎧 Listening</p>
-                  <p className="text-right">{listening}</p>
-                  <p>📘 Reading</p>
-                  <p className="text-right">{reading}</p>
+
+                <div className="grid grid-cols-2 gap-y-1 text-sm">
+                  <p>🎧 Listening</p><p className="text-right">{scores[0]}</p>
+                  <p>📘 Reading</p><p className="text-right">{scores[1]}</p>
+                  <p>🗣 Speaking</p><p className="text-right">{scores[2]}</p>
+                  <p>✍️ Writing</p><p className="text-right">{scores[3]}</p>
+
                   <p className="font-semibold mt-2">⭐ Overall</p>
                   <p className="text-right mt-2 font-semibold text-violet-300">
                     {overall}
                   </p>
+
                   <p className="font-semibold">🏆 Level</p>
                   <p className={`text-right font-bold ${color}`}>{text}</p>
                 </div>
