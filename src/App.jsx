@@ -51,7 +51,7 @@ function App() {
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-indigo-900 to-violet-800 text-slate-100 p-6">
       <div className="max-w-6xl mx-auto bg-white/10 backdrop-blur-2xl rounded-3xl shadow-2xl p-8 border border-white/10">
         <h1 className="text-3xl font-semibold text-center mb-8 text-violet-300">
-          🎧📘🗣✍️ IELTS Results
+          🎧📘🗣✍️ Cefr Results
         </h1>
 
         {/* Search */}
